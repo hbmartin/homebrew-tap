@@ -23,6 +23,22 @@ Source builds require full Xcode because the Metal shader is compiled during
 the build. Published Homebrew bottles contain the compiled shader and do not
 need Xcode at installation time.
 
+## Bottle provenance
+
+Bottles built by same-repository pull requests are attested with GitHub build
+provenance. After downloading a bottle from the release, verify it with:
+
+```sh
+gh attestation verify libfreenect2-metal-0.3.0_1.arm64_tahoe.bottle.tar.gz \
+  --repo hbmartin/homebrew-tap \
+  --signer-workflow hbmartin/homebrew-tap/.github/workflows/tests.yml
+```
+
+This verifies which repository, pull-request merge ref, and workflow built the
+bottle. It is build provenance, not a bit-for-bit reproducibility guarantee.
+Fork and Dependabot pull requests do not receive attestation write permissions,
+so their bottles are not attested.
+
 ## Maintainer commands
 
 ```sh
