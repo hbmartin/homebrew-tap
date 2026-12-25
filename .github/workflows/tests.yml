@@ -21,8 +21,10 @@ jobs:
     container: ${{ fromJSON(toJSON(matrix.container)) }} # zizmor: ignore[unpinned-images]
     permissions:
       actions: read
+      attestations: write
       checks: read
       contents: read
+      id-token: write
       pull-requests: read
     steps:
       - name: Set up Homebrew
@@ -50,3 +52,13 @@ jobs:
         with:
           name: bottles_${{ matrix.os }}
           path: '*.bottle.*'
+
+      - name: Attest bottle provenance
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]' &&
+          hashFiles('*.bottle.tar.*') != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: '*.bottle.tar.*'
